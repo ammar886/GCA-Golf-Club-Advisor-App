@@ -10,6 +10,7 @@ import 'package:aligned_dialog/aligned_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '/index.dart';
 import 'edit_profile_model.dart';
 export 'edit_profile_model.dart';
 
@@ -871,6 +872,43 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                               ),
                       elevation: 0.0,
                       borderRadius: BorderRadius.circular(8.0),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(0.0, 8.0, 0.0, 0.0),
+                    child: FFButtonWidget(
+                      onPressed: () async {
+                        context.pushNamed(DeleteAccountWidget.routeName);
+                      },
+                      text: 'Delete Your Account',
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        color: FlutterFlowTheme.of(context).error,
+                        size: 20.0,
+                      ),
+                      options: FFButtonOptions(
+                        width: double.infinity,
+                        height: 44.0,
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                            16.0, 0.0, 16.0, 0.0),
+                        iconPadding:
+                            EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 8.0, 0.0),
+                        color: FlutterFlowTheme.of(context)
+                            .secondaryBackground,
+                        textStyle: GoogleFonts.plusJakartaSans(
+                          color: FlutterFlowTheme.of(context).error,
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        elevation: 0.0,
+                        borderSide: BorderSide(
+                          color: FlutterFlowTheme.of(context)
+                              .error
+                              .withValues(alpha: 0.4),
+                          width: 1.2,
+                        ),
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
                     ),
                   ),
                 ].divide(SizedBox(height: 16.0)),

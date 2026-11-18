@@ -51,6 +51,9 @@ class SignupModel extends FlutterFlowModel<SignupWidget> {
     return null;
   }
 
+  // State field(s) for terms_accepted checkbox.
+  bool termsAccepted = false;
+
   @override
   void initState(BuildContext context) {
     headerSectionModel = createModel(context, () => HeaderSectionModel());

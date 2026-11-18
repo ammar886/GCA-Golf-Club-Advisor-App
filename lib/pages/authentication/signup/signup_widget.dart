@@ -89,7 +89,7 @@ class _SignupWidgetState extends State<SignupWidget> {
                         alignment: AlignmentDirectional(-1.0, -1.0),
                         child: Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
-                              0.0, 40.0, 0.0, 40.0),
+                              0.0, 40.0, 0.0, 20.0),
                           child: Column(
                             mainAxisSize: MainAxisSize.max,
                             mainAxisAlignment: MainAxisAlignment.start,
@@ -489,10 +489,140 @@ class _SignupWidgetState extends State<SignupWidget> {
                           ),
                         ),
                       ),
+                      Padding(
+                        padding:
+                            EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 20.0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.max,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Theme(
+                              data: ThemeData(
+                                checkboxTheme: CheckboxThemeData(
+                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
+                              child: Checkbox(
+                                value: _model.termsAccepted,
+                                onChanged: (val) {
+                                  safeSetState(() =>
+                                      _model.termsAccepted = val ?? false);
+                                },
+                                activeColor:
+                                    FlutterFlowTheme.of(context).primary,
+                                checkColor: Colors.white,
+                                side: BorderSide(
+                                  color: FlutterFlowTheme.of(context)
+                                      .secondaryText,
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(4.0),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    6.0, 0.0, 0.0, 0.0),
+                                child: RichText(
+                                  textScaler: MediaQuery.of(context).textScaler,
+                                  text: TextSpan(
+                                    style: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .override(
+                                          font: GoogleFonts.inter(),
+                                          color: FlutterFlowTheme.of(context)
+                                              .secondaryText,
+                                          fontSize: 13.0,
+                                          lineHeight: 1.4,
+                                        ),
+                                    children: [
+                                      TextSpan(
+                                        text: 'I have read ',
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () {
+                                            safeSetState(() =>
+                                                _model.termsAccepted =
+                                                    !_model.termsAccepted);
+                                          },
+                                      ),
+                                      TextSpan(
+                                        text: 'terms and conditions',
+                                        style: TextStyle(
+                                          color: Color(0xFF1E88E5),
+                                          decoration: TextDecoration.underline,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        mouseCursor: SystemMouseCursors.click,
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () async {
+                                            await launchURL(
+                                                'https://gcaweb-ten.vercel.app/');
+                                          },
+                                      ),
+                                      TextSpan(
+                                        text: ' and ',
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () {
+                                            safeSetState(() =>
+                                                _model.termsAccepted =
+                                                    !_model.termsAccepted);
+                                          },
+                                      ),
+                                      TextSpan(
+                                        text: 'privacy policy',
+                                        style: TextStyle(
+                                          color: Color(0xFF1E88E5),
+                                          decoration: TextDecoration.underline,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        mouseCursor: SystemMouseCursors.click,
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () async {
+                                            await launchURL(
+                                                'https://gcaweb-ten.vercel.app/');
+                                          },
+                                      ),
+                                      TextSpan(
+                                        text: ' and accept',
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () {
+                                            safeSetState(() =>
+                                                _model.termsAccepted =
+                                                    !_model.termsAccepted);
+                                          },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       FFButtonWidget(
                         onPressed: () async {
                           if (_model.formKey.currentState == null ||
                               !_model.formKey.currentState!.validate()) {
+                            return;
+                          }
+                          if (!_model.termsAccepted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Please accept the terms and conditions and privacy policy to sign up.',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                duration: Duration(milliseconds: 4000),
+                                backgroundColor:
+                                    FlutterFlowTheme.of(context).error,
+                              ),
+                            );
                             return;
                           }
                           if (_model.passFieldTextController.text ==

@@ -18,8 +18,26 @@ class GolfClubAdvisorSupabaseUser extends BaseAuthUser {
       );
 
   @override
-  Future? delete() =>
-      throw UnsupportedError('The delete user operation is not yet supported.');
+  Future? delete() async {
+    final uid = user?.id;
+    if (uid != null) {
+      try {
+        await SupaFlow.client
+            .from('support_requests')
+            .delete()
+            .eq('user_id', uid);
+      } catch (_) {}
+      try {
+        await SupaFlow.client.from('club_reviews').delete().eq('user_id', uid);
+      } catch (_) {}
+      try {
+        await SupaFlow.client.from('users').delete().eq('id', uid);
+      } catch (_) {}
+      try {
+        await SupaFlow.client.rpc('delete_user');
+      } catch (_) {}
+    }
+  }
 
   @override
   Future? updateEmail(String email) async {

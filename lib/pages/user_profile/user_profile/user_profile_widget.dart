@@ -386,7 +386,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                         ],
                                       ),
                                     )
-                                  else if (!widget.isAdmin)
+                                  else if (!widget.isAdmin) ...[
                                     wrapWithModel(
                                       model: _model.golferCardModel,
                                       updateCallback: () => safeSetState(() {}),
@@ -395,6 +395,52 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                             _model.userDetails?.firstOrNull,
                                       ),
                                     ),
+                                    Padding(
+                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                          0.0, 8.0, 0.0, 24.0),
+                                      child: FFButtonWidget(
+                                        onPressed: () async {
+                                          context.pushNamed(
+                                              DeleteAccountWidget.routeName);
+                                        },
+                                        text: 'Delete Your Account',
+                                        icon: Icon(
+                                          Icons.delete_outline_rounded,
+                                          color: FlutterFlowTheme.of(context)
+                                              .error,
+                                          size: 20.0,
+                                        ),
+                                        options: FFButtonOptions(
+                                          width: double.infinity,
+                                          height: 48.0,
+                                          padding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  16.0, 0.0, 16.0, 0.0),
+                                          iconPadding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  0.0, 0.0, 8.0, 0.0),
+                                          color: FlutterFlowTheme.of(context)
+                                              .secondaryBackground,
+                                          textStyle:
+                                              GoogleFonts.plusJakartaSans(
+                                            color: FlutterFlowTheme.of(context)
+                                                .error,
+                                            fontSize: 14.0,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          elevation: 0.0,
+                                          borderSide: BorderSide(
+                                            color: FlutterFlowTheme.of(context)
+                                                .error
+                                                .withValues(alpha: 0.4),
+                                            width: 1.2,
+                                          ),
+                                          borderRadius:
+                                              BorderRadius.circular(10.0),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ].divide(SizedBox(height: 24.0)),
                               ),
                             ),

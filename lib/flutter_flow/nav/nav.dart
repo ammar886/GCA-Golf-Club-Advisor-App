@@ -194,6 +194,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           ),
         ),
         FFRoute(
+          name: DeleteAccountWidget.routeName,
+          path: DeleteAccountWidget.routePath,
+          builder: (context, params) => DeleteAccountWidget(),
+        ),
+        FFRoute(
           name: AdminHomeWidget.routeName,
           path: AdminHomeWidget.routePath,
           requireAuth: true,
