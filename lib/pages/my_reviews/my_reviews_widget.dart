@@ -862,41 +862,72 @@ class _MyReviewsWidgetState extends State<MyReviewsWidget> {
     return Scaffold(
       key: scaffoldKey,
       backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-      appBar: AppBar(
-        backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
-        automaticallyImplyLeading: false,
-        elevation: 0.5,
-        leading: _canPop(context)
-            ? FlutterFlowIconButton(
-                buttonSize: 40.0,
-                fillColor: Colors.transparent,
-                icon: Icon(
-                  Icons.arrow_back,
-                  color: FlutterFlowTheme.of(context).primaryText,
-                  size: 24.0,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(70.0),
+        child: AppBar(
+          backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
+          automaticallyImplyLeading: false,
+          title: Row(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 50.0,
+                height: 50.0,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
                 ),
-                onPressed: () => context.safePop(),
-              )
-            : null,
-        title: Text(
-          'My Reviews',
-          style: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.bold,
-            fontSize: 18.0,
-            color: FlutterFlowTheme.of(context).primaryText,
+                child: Image.asset(
+                  'assets/images/copilot_image_1786136711562.png',
+                  fit: BoxFit.cover,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  'My Reviews',
+                  textAlign: TextAlign.center,
+                  style: FlutterFlowTheme.of(context).headlineMedium.override(
+                        font: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.bold,
+                          fontStyle: FlutterFlowTheme.of(context)
+                              .headlineMedium
+                              .fontStyle,
+                        ),
+                        color: FlutterFlowTheme.of(context).primaryText,
+                        fontSize: 22.0,
+                        letterSpacing: 0.0,
+                        fontWeight: FontWeight.bold,
+                        fontStyle: FlutterFlowTheme.of(context)
+                            .headlineMedium
+                            .fontStyle,
+                      ),
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  FlutterFlowIconButton(
+                    borderRadius: 8.0,
+                    buttonSize: 40.0,
+                    fillColor: Colors.transparent,
+                    icon: Icon(
+                      Icons.refresh_rounded,
+                      color: FlutterFlowTheme.of(context).primaryText,
+                      size: 24.0,
+                    ),
+                    onPressed: _loadUserReviews,
+                  ),
+                ],
+              ),
+            ].divide(SizedBox(width: 8.0)),
           ),
+          actions: [],
+          centerTitle: true,
+          elevation: 2.0,
         ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.refresh_rounded,
-              color: FlutterFlowTheme.of(context).primaryText,
-              size: 22.0,
-            ),
-            onPressed: _loadUserReviews,
-          ),
-        ],
       ),
       body: SafeArea(
         child: RefreshIndicator(
