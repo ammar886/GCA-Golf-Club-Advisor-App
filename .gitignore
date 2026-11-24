@@ -29,3 +29,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Firebase Functions
+functions/node_modules/
+functions/.env
+functions/.env.*

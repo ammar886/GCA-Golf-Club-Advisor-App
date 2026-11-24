@@ -46,4 +46,7 @@ class UsersRow extends SupabaseDataRow {
 
   bool? get isBlocked => getField<bool>('is_blocked');
   set isBlocked(bool? value) => setField<bool>('is_blocked', value);
+
+  int get points => getField<int>('points') ?? 0;
+  set points(int? value) => setField<int>('points', value);
 }

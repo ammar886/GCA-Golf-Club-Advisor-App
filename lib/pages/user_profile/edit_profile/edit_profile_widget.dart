@@ -1,11 +1,14 @@
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/components/club_search_d_d_widget.dart';
+import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
+import '/flutter_flow/form_field_controller.dart';
 import '/flutter_flow/upload_data.dart';
+import '/services/club_brands.dart';
 import 'package:aligned_dialog/aligned_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -65,6 +68,10 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     _model.textController3 ??= TextEditingController(
         text: widget.userDetails?.golfHandicap?.toString());
     _model.textFieldFocusNode3 ??= FocusNode();
+
+    _model.clubBrandValue = widget.userDetails?.clubBrand;
+    _model.clubBrandValueController ??=
+        FormFieldController<String>(_model.clubBrandValue);
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -128,7 +135,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
           child: Form(
             key: _model.formKey,
             autovalidateMode: AutovalidateMode.disabled,
-            child: Padding(
+            child: SingleChildScrollView(
               padding: EdgeInsetsDirectional.fromSTEB(16.0, 24.0, 16.0, 24.0),
               child: Column(
                 mainAxisSize: MainAxisSize.max,
@@ -154,6 +161,15 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                   'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWsxdqP42H9mqojLHcEK_25Tr_kZun1OEm9jePhCCoQA&s=10',
                                 ),
                                 fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  color: FlutterFlowTheme.of(context).primary,
+                                  child: Icon(
+                                    Icons.person,
+                                    color: FlutterFlowTheme.of(context)
+                                        .secondaryBackground,
+                                    size: 28.0,
+                                  ),
+                                ),
                               ),
                             );
                           } else {
@@ -628,6 +644,95 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
+                        'Club Brand',
+                        style: FlutterFlowTheme.of(context).bodyMedium.override(
+                              font: GoogleFonts.inter(
+                                fontWeight: FontWeight.w600,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontStyle,
+                              ),
+                              color: FlutterFlowTheme.of(context).primary,
+                              letterSpacing: 0.0,
+                              fontWeight: FontWeight.w600,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .bodyMedium
+                                  .fontStyle,
+                            ),
+                      ),
+                      FlutterFlowDropDown<String>(
+                        controller: _model.clubBrandValueController ??=
+                            FormFieldController<String>(_model.clubBrandValue),
+                        options: ClubBrandCatalog.dropdownOptions,
+                        onChanged: (val) =>
+                            safeSetState(() => _model.clubBrandValue = val),
+                        width: double.infinity,
+                        height: 40.0,
+                        maxHeight: 300.0,
+                        searchHintTextStyle:
+                            FlutterFlowTheme.of(context).labelMedium.override(
+                                  font: GoogleFonts.inter(
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .labelMedium
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .labelMedium
+                                        .fontStyle,
+                                  ),
+                                  letterSpacing: 0.0,
+                                ),
+                        searchTextStyle:
+                            FlutterFlowTheme.of(context).bodyMedium.override(
+                                  font: GoogleFonts.inter(
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontStyle,
+                                  ),
+                                  letterSpacing: 0.0,
+                                ),
+                        textStyle:
+                            FlutterFlowTheme.of(context).bodyMedium.override(
+                                  font: GoogleFonts.inter(
+                                    fontWeight: FontWeight.normal,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontStyle,
+                                  ),
+                                  color:
+                                      FlutterFlowTheme.of(context).primaryText,
+                                  fontSize: 14.0,
+                                  letterSpacing: 0.0,
+                                ),
+                        hintText: 'Select Your Golf Club Brand',
+                        searchHintText: 'Search...',
+                        icon: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: FlutterFlowTheme.of(context).secondaryText,
+                          size: 24.0,
+                        ),
+                        fillColor:
+                            FlutterFlowTheme.of(context).secondaryBackground,
+                        elevation: 2.0,
+                        borderColor: Colors.transparent,
+                        borderWidth: 0.0,
+                        borderRadius: 8.0,
+                        margin: EdgeInsetsDirectional.fromSTEB(
+                            12.0, 0.0, 12.0, 0.0),
+                        hidesUnderline: true,
+                        isOverButton: false,
+                        isSearchable: true,
+                        isMultiSelect: false,
+                      ),
+                    ].divide(SizedBox(height: 8.0)),
+                  ),
+                  Column(
+                    mainAxisSize: MainAxisSize.max,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         'Golf Handicap',
                         style: FlutterFlowTheme.of(context).bodyMedium.override(
                               font: GoogleFonts.inter(
@@ -803,6 +908,8 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             'first_name': _model.textController1.text,
                             'last_name': _model.textController2.text,
                             'home_club': _model.selectedClub,
+                            if (_model.clubBrandValue != null)
+                              'club_brand': _model.clubBrandValue,
                             'golf_handicap':
                                 double.tryParse(_model.textController3.text),
                             'photo_url': _model.uploadedFileUrl_uploadDataWlc,
@@ -818,6 +925,8 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             'first_name': _model.textController1.text,
                             'last_name': _model.textController2.text,
                             'home_club': _model.selectedClub,
+                            if (_model.clubBrandValue != null)
+                              'club_brand': _model.clubBrandValue,
                             'golf_handicap':
                                 double.tryParse(_model.textController3.text),
                           },

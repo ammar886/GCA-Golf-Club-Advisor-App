@@ -4,6 +4,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/index.dart';
+import 'user_badge_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -255,21 +256,39 @@ class _ReviewWidgetState extends State<ReviewWidget> {
                     return Row(
                       mainAxisSize: MainAxisSize.max,
                       children: [
-                        Container(
-                          width: 50.0,
-                          height: 50.0,
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                          ),
-                          child: Image.network(
-                            valueOrDefault<String>(
-                              rowUsersRow?.photoUrl,
-                              'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiRo5RsazUIy3LPn-DG57NPTKgVyRcUqqJODFRmkEdbg&s=10',
+                        InkWell(
+                          onTap: () {
+                            if (rowUsersRow?.id != null &&
+                                rowUsersRow!.id!.isNotEmpty) {
+                              context.pushNamed(
+                                UserProfileWidget.routeName,
+                                queryParameters: {
+                                  'userId': serializeParam(
+                                    rowUsersRow.id,
+                                    ParamType.String,
+                                  ),
+                                }.withoutNulls,
+                              );
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(25.0),
+                          child: Container(
+                            width: 50.0,
+                            height: 50.0,
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
                             ),
-                            fit: BoxFit.cover,
+                            child: Image.network(
+                              valueOrDefault<String>(
+                                rowUsersRow?.photoUrl,
+                                'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiRo5RsazUIy3LPn-DG57NPTKgVyRcUqqJODFRmkEdbg&s=10',
+                              ),
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
+                        SizedBox(width: 10.0),
                         Expanded(
                           child: Column(
                             mainAxisSize: MainAxisSize.max,
@@ -277,24 +296,53 @@ class _ReviewWidgetState extends State<ReviewWidget> {
                                 (FFCrossAxisAlignment.start).flutterValue,
                             textBaseline: TextBaseline.alphabetic,
                             children: [
-                              Text(
-                                '${rowUsersRow?.firstName} ${rowUsersRow?.lastName}',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FontWeight.bold,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      fontSize: 16.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FontWeight.bold,
-                                      fontStyle: FlutterFlowTheme.of(context)
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8.0,
+                                runSpacing: 4.0,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      if (rowUsersRow?.id != null &&
+                                          rowUsersRow!.id!.isNotEmpty) {
+                                        context.pushNamed(
+                                          UserProfileWidget.routeName,
+                                          queryParameters: {
+                                            'userId': serializeParam(
+                                              rowUsersRow.id,
+                                              ParamType.String,
+                                            ),
+                                          }.withoutNulls,
+                                        );
+                                      }
+                                    },
+                                    child: Text(
+                                      '${rowUsersRow?.firstName ?? ''} ${rowUsersRow?.lastName ?? ''}',
+                                      style: FlutterFlowTheme.of(context)
                                           .bodyMedium
-                                          .fontStyle,
+                                          .override(
+                                            font: GoogleFonts.inter(
+                                              fontWeight: FontWeight.bold,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontStyle,
+                                            ),
+                                            fontSize: 16.0,
+                                            letterSpacing: 0.0,
+                                            fontWeight: FontWeight.bold,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontStyle,
+                                          ),
                                     ),
+                                  ),
+                                  UserBadgeWidget(
+                                    points: rowUsersRow?.points ?? 0,
+                                    mode: BadgeDisplayMode.compact,
+                                  ),
+                                ],
                               ),
                               RatingBarIndicator(
                                 itemBuilder: (context, index) => Icon(

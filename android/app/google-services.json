@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "760318072598",
+    "project_id": "golf-club-advisors",
+    "storage_bucket": "golf-club-advisors.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:760318072598:android:4f04777d7ebe357dcc2237",
+        "android_client_info": {
+          "package_name": "com.golfclubadvisor.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYH8axK1CaCboeTQcwxPVMUA6sXs9zdqU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

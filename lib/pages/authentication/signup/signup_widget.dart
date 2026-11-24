@@ -1,5 +1,6 @@
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
+import '/services/push_notification_service.dart';
 import '/components/header_section_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -659,7 +660,11 @@ class _SignupWidgetState extends State<SignupWidget> {
                                   supaSerialize<DateTime>(getCurrentTimestamp),
                               'role': 'user',
                               'email': currentUserEmail,
+                              'points': 0,
                             });
+
+                            await PushNotificationService.instance
+                                .syncTokenForCurrentUser();
 
                             context.goNamedAuth(
                                 CreateProfileWidget.routeName, context.mounted);

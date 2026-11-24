@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -10,8 +11,11 @@ import 'auth/supabase_auth/auth_util.dart';
 
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'firebase_options.dart';
 import 'flutter_flow/flutter_flow_util.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'services/level_badge_service.dart';
+import 'services/push_notification_service.dart';
 import 'index.dart';
 
 void main() async {
@@ -19,10 +23,16 @@ void main() async {
   GoRouter.optionURLReflectsImperativeAPIs = true;
   usePathUrlStrategy();
 
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   final environmentValues = FFDevEnvironmentValues();
   await environmentValues.initialize();
 
   await SupaFlow.initialize();
+  LevelBadgeService.instance.init();
+  await PushNotificationService.instance.init();
 
   final appState = FFAppState(); // Initialize FFAppState
   await appState.initializePersistedState();
@@ -78,9 +88,13 @@ class _MyAppState extends State<MyApp> {
 
     _appStateNotifier = AppStateNotifier.instance;
     _router = createRouter(_appStateNotifier);
+    PushNotificationService.instance.attachRouter(_router);
     userStream = golfClubAdvisorSupabaseUserStream()
       ..listen((user) {
         _appStateNotifier.update(user);
+        if (user.loggedIn) {
+          PushNotificationService.instance.syncTokenForCurrentUser();
+        }
       });
     jwtTokenStream.listen((_) {});
     Future.delayed(

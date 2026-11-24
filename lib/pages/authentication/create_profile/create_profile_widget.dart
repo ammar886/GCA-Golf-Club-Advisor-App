@@ -8,6 +8,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/form_field_controller.dart';
 import '/flutter_flow/upload_data.dart';
+import '/services/club_brands.dart';
 import '/index.dart';
 import 'package:aligned_dialog/aligned_dialog.dart';
 import 'package:flutter/material.dart';
@@ -861,28 +862,7 @@ class _CreateProfileWidgetState extends State<CreateProfileWidget> {
                               FlutterFlowDropDown<String>(
                                 controller: _model.clubBrandValueController ??=
                                     FormFieldController<String>(null),
-                                options: [
-                                  'TAYLORMADE',
-                                  'TITLEIST',
-                                  'PING',
-                                  'ODYSSEY',
-                                  'COBRA GOLF',
-                                  'CALLAWAY GOLF',
-                                  'WILSON',
-                                  'BENROSS',
-                                  'MIZUNO GOLF',
-                                  'BETTINARD',
-                                  'TOUR EDGE',
-                                  'FAZER',
-                                  'CLEVELAND GOLF',
-                                  'RIFE',
-                                  'LA GOLF',
-                                  'SRIXON',
-                                  'INDI GOLF',
-                                  'MACGREGOR',
-                                  'SKYMAX',
-                                  'LAB GOLF'
-                                ],
+                                options: ClubBrandCatalog.dropdownOptions,
                                 onChanged: (val) => safeSetState(
                                     () => _model.clubBrandValue = val),
                                 width: double.infinity,

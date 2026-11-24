@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_util.dart';
+import '/flutter_flow/form_field_controller.dart';
 import 'edit_profile_widget.dart' show EditProfileWidget;
 import 'package:flutter/material.dart';
 
@@ -8,6 +9,10 @@ class EditProfileModel extends FlutterFlowModel<EditProfileWidget> {
   FFUploadedFile? profilePicture;
 
   String? selectedClub;
+
+  // State field(s) for clubBrand widget.
+  String? clubBrandValue;
+  FormFieldController<String>? clubBrandValueController;
 
   ///  State fields for stateful widgets in this page.
 

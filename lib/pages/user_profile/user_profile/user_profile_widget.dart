@@ -18,9 +18,11 @@ class UserProfileWidget extends StatefulWidget {
   const UserProfileWidget({
     super.key,
     bool? isAdmin,
+    this.userId,
   }) : this.isAdmin = isAdmin ?? false;
 
   final bool isAdmin;
+  final String? userId;
 
   static String routeName = 'UserProfile';
   static String routePath = '/userProfile';
@@ -41,29 +43,48 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      if (FFAppState().isGuest || !loggedIn || currentUserUid.isEmpty) {
-        _model.isLoading = false;
-        safeSetState(() {});
-        return;
-      }
-      try {
-        _model.userDetails = await UsersTable().queryRows(
-          queryFn: (q) => q.eqOrNull(
-            'id',
-            currentUserUid,
-          ),
-        );
-      } catch (e) {
-        debugPrint('Error loading user profile: $e');
-      }
-      if (!mounted) {
-        return;
-      }
-      _model.isLoading = false;
-      safeSetState(() {});
+      await _loadUserProfile();
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+  }
+
+  Future<void> _loadUserProfile() async {
+    final isViewingOther = widget.userId != null &&
+        widget.userId!.isNotEmpty &&
+        widget.userId != currentUserUid;
+    final targetUserId = (widget.userId != null && widget.userId!.isNotEmpty)
+        ? widget.userId!
+        : currentUserUid;
+
+    if (!isViewingOther &&
+        (FFAppState().isGuest || !loggedIn || currentUserUid.isEmpty)) {
+      _model.isLoading = false;
+      safeSetState(() {});
+      return;
+    }
+
+    if (targetUserId.isEmpty) {
+      _model.isLoading = false;
+      safeSetState(() {});
+      return;
+    }
+
+    try {
+      _model.userDetails = await UsersTable().queryRows(
+        queryFn: (q) => q.eqOrNull(
+          'id',
+          targetUserId,
+        ),
+      );
+    } catch (e) {
+      debugPrint('Error loading user profile: $e');
+    }
+    if (!mounted) {
+      return;
+    }
+    _model.isLoading = false;
+    safeSetState(() {});
   }
 
   @override
@@ -75,6 +96,10 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isOtherUser = widget.userId != null &&
+        widget.userId!.isNotEmpty &&
+        widget.userId != currentUserUid;
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -88,6 +113,22 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
           child: AppBar(
             backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
             automaticallyImplyLeading: false,
+            leading: isOtherUser
+                ? FlutterFlowIconButton(
+                    borderColor: Colors.transparent,
+                    borderRadius: 30.0,
+                    borderWidth: 1.0,
+                    buttonSize: 50.0,
+                    icon: Icon(
+                      Icons.arrow_back_rounded,
+                      color: FlutterFlowTheme.of(context).primaryText,
+                      size: 24.0,
+                    ),
+                    onPressed: () async {
+                      context.safePop();
+                    },
+                  )
+                : null,
             title: Row(
               mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -168,69 +209,71 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                     textAlign: TextAlign.center,
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: (FFMainAxisAlignment.end).flutterValue,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    FlutterFlowIconButton(
-                      borderRadius: 8.0,
-                      buttonSize: 40.0,
-                      fillColor: Colors.transparent,
-                      icon: Icon(
-                        Icons.edit,
-                        color: FlutterFlowTheme.of(context).tertiary,
-                        size: 24.0,
-                      ),
-                      onPressed: () async {
-                        if (FFAppState().isGuest) {
-                          await showGuestAuthBottomSheet(
-                            context,
-                            title: 'Sign In to Edit Profile',
-                            message:
-                                'Guest users cannot edit profile. Sign in or create an account to manage your golfer profile.',
-                            icon: Icons.edit_rounded,
+                if (!isOtherUser)
+                  Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: (FFMainAxisAlignment.end).flutterValue,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      FlutterFlowIconButton(
+                        borderRadius: 8.0,
+                        buttonSize: 40.0,
+                        fillColor: Colors.transparent,
+                        icon: Icon(
+                          Icons.edit,
+                          color: FlutterFlowTheme.of(context).tertiary,
+                          size: 24.0,
+                        ),
+                        onPressed: () async {
+                          if (FFAppState().isGuest) {
+                            await showGuestAuthBottomSheet(
+                              context,
+                              title: 'Sign In to Edit Profile',
+                              message:
+                                  'Guest users cannot edit profile. Sign in or create an account to manage your golfer profile.',
+                              icon: Icons.edit_rounded,
+                            );
+                            return;
+                          }
+                          await context.pushNamed(
+                            EditProfileWidget.routeName,
+                            queryParameters: {
+                              'userDetails': serializeParam(
+                                _model.userDetails?.firstOrNull,
+                                ParamType.SupabaseRow,
+                              ),
+                            }.withoutNulls,
                           );
-                          return;
-                        }
-                        context.pushNamed(
-                          EditProfileWidget.routeName,
-                          queryParameters: {
-                            'userDetails': serializeParam(
-                              _model.userDetails?.firstOrNull,
-                              ParamType.SupabaseRow,
-                            ),
-                          }.withoutNulls,
-                        );
-                      },
-                    ),
-                    FlutterFlowIconButton(
-                      borderRadius: 8.0,
-                      buttonSize: 40.0,
-                      fillColor: Colors.transparent,
-                      icon: Icon(
-                        Icons.logout_rounded,
-                        color: FlutterFlowTheme.of(context).tertiary,
-                        size: 24.0,
+                          await _loadUserProfile();
+                        },
                       ),
-                      onPressed: () async {
-                        if (FFAppState().isGuest) {
-                          FFAppState().clearGuestMode();
-                          FFAppState().deleteCurrentRole();
+                      FlutterFlowIconButton(
+                        borderRadius: 8.0,
+                        buttonSize: 40.0,
+                        fillColor: Colors.transparent,
+                        icon: Icon(
+                          Icons.logout_rounded,
+                          color: FlutterFlowTheme.of(context).tertiary,
+                          size: 24.0,
+                        ),
+                        onPressed: () async {
+                          if (FFAppState().isGuest) {
+                            FFAppState().clearGuestMode();
+                            FFAppState().deleteCurrentRole();
+                            context.goNamedAuth(
+                                SplashWidget.routeName, context.mounted);
+                            return;
+                          }
+                          GoRouter.of(context).prepareAuthEvent();
+                          await authManager.signOut();
+                          GoRouter.of(context).clearRedirectLocation();
+
                           context.goNamedAuth(
                               SplashWidget.routeName, context.mounted);
-                          return;
-                        }
-                        GoRouter.of(context).prepareAuthEvent();
-                        await authManager.signOut();
-                        GoRouter.of(context).clearRedirectLocation();
-
-                        context.goNamedAuth(
-                            SplashWidget.routeName, context.mounted);
-                      },
-                    ),
-                  ].divide(SizedBox(width: 12.0)),
-                ),
+                        },
+                      ),
+                    ].divide(SizedBox(width: 12.0)),
+                  ),
               ].divide(SizedBox(width: 8.0)),
             ),
             actions: [],
@@ -262,7 +305,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  if (FFAppState().isGuest)
+                                  if (FFAppState().isGuest && !isOtherUser)
                                     Container(
                                       width: double.infinity,
                                       padding: EdgeInsets.all(24.0),
@@ -284,7 +327,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                               color:
                                                   FlutterFlowTheme.of(context)
                                                       .primary
-                                                      .withOpacity(0.12),
+                                                      .withValues(alpha: 0.12),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Icon(
@@ -395,14 +438,15 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                             _model.userDetails?.firstOrNull,
                                       ),
                                     ),
-                                    Padding(
-                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                          0.0, 8.0, 0.0, 24.0),
-                                      child: FFButtonWidget(
-                                        onPressed: () async {
-                                          context.pushNamed(
-                                              DeleteAccountWidget.routeName);
-                                        },
+                                    if (!isOtherUser)
+                                      Padding(
+                                        padding: EdgeInsetsDirectional.fromSTEB(
+                                            0.0, 8.0, 0.0, 24.0),
+                                        child: FFButtonWidget(
+                                          onPressed: () async {
+                                            context.pushNamed(
+                                                DeleteAccountWidget.routeName);
+                                          },
                                         text: 'Delete Your Account',
                                         icon: Icon(
                                           Icons.delete_outline_rounded,

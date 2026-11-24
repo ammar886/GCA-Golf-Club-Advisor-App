@@ -156,6 +156,10 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
                     'isAdmin',
                     ParamType.bool,
                   ),
+                  userId: params.getParam(
+                    'userId',
+                    ParamType.String,
+                  ),
                 ),
         ),
         FFRoute(

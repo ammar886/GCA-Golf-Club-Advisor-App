@@ -545,18 +545,49 @@ class _ClubDetailedViewWidgetState extends State<ClubDetailedViewWidget>
                                             ),
                                     indicatorColor:
                                         FlutterFlowTheme.of(context).primary,
+                                    isScrollable: false,
+                                    labelPadding:
+                                        EdgeInsets.symmetric(horizontal: 6.0),
                                     tabs: [
                                       Tab(
-                                        text: 'OVERVIEW',
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            'OVERVIEW',
+                                            maxLines: 1,
+                                            softWrap: false,
+                                          ),
+                                        ),
                                       ),
                                       Tab(
-                                        text: 'REVIEWS',
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            'REVIEWS',
+                                            maxLines: 1,
+                                            softWrap: false,
+                                          ),
+                                        ),
                                       ),
                                       Tab(
-                                        text: 'PHOTOS',
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            'PHOTOS',
+                                            maxLines: 1,
+                                            softWrap: false,
+                                          ),
+                                        ),
                                       ),
                                       Tab(
-                                        text: 'INFO',
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            'INFO',
+                                            maxLines: 1,
+                                            softWrap: false,
+                                          ),
+                                        ),
                                       ),
                                     ],
                                     controller: _model.tabBarController,

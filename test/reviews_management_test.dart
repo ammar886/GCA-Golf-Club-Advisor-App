@@ -82,8 +82,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Pending Reviews'), findsOneWidget);
-    expect(find.text('Approved Reviews'), findsOneWidget);
+    expect(find.text('Pending Reviews (1)'), findsOneWidget);
+    expect(find.text('Approved Reviews (1)'), findsOneWidget);
 
     // Initially on Pending Reviews tab.
     expect(find.text('Great fairways pending'), findsOneWidget);
@@ -91,7 +91,7 @@ void main() {
     expect(find.text('Spam review rejected'), findsNothing);
 
     // Switch to Approved Reviews tab.
-    await tester.tap(find.text('Approved Reviews'));
+    await tester.tap(find.text('Approved Reviews (1)'));
     await tester.pumpAndSettle();
 
     expect(find.text('Amazing greens approved'), findsOneWidget);
@@ -110,9 +110,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Pending Reviews (0)'), findsOneWidget);
+    expect(find.text('Approved Reviews (0)'), findsOneWidget);
     expect(find.text('No pending reviews'), findsOneWidget);
 
-    await tester.tap(find.text('Approved Reviews'));
+    await tester.tap(find.text('Approved Reviews (0)'));
     await tester.pumpAndSettle();
 
     expect(find.text('No approved reviews'), findsOneWidget);

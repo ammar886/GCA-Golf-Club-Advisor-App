@@ -214,99 +214,128 @@ class _ReviewsManagementWidgetState extends State<ReviewsManagementWidget>
         ),
         body: SafeArea(
           top: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              Container(
-                color: FlutterFlowTheme.of(context).secondaryBackground,
-                child: TabBar(
-                  controller: _model.tabBarController,
-                  labelColor: FlutterFlowTheme.of(context).primary,
-                  unselectedLabelColor:
-                      FlutterFlowTheme.of(context).secondaryText,
-                  labelStyle: FlutterFlowTheme.of(context).titleMedium.override(
-                        font: GoogleFonts.plusJakartaSans(
-                          fontWeight: FontWeight.bold,
-                        ),
-                        fontSize: 14.0,
-                        letterSpacing: 0.0,
-                        fontWeight: FontWeight.bold,
-                      ),
-                  unselectedLabelStyle:
-                      FlutterFlowTheme.of(context).titleMedium.override(
-                            font: GoogleFonts.plusJakartaSans(
-                              fontWeight: FontWeight.w500,
-                            ),
-                            fontSize: 14.0,
-                            letterSpacing: 0.0,
-                            fontWeight: FontWeight.w500,
-                          ),
-                  indicatorColor: FlutterFlowTheme.of(context).primary,
-                  indicatorWeight: 3.0,
-                  tabs: const [
-                    Tab(text: 'Pending Reviews'),
-                    Tab(text: 'Approved Reviews'),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: FutureBuilder<List<ClubReviewsRow>>(
-                  future: _reviewsFuture,
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return Center(
-                        child: Text(
-                          'Failed to load reviews.',
-                          style: FlutterFlowTheme.of(context).bodyMedium,
-                        ),
-                      );
-                    }
-                    // Customize what your widget looks like when it's loading.
-                    if (!snapshot.hasData) {
-                      return Center(
-                        child: SizedBox(
-                          width: 50.0,
-                          height: 50.0,
-                          child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              FlutterFlowTheme.of(context).primary,
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-                    final allReviews = snapshot.data!;
-                    final pendingReviews =
-                        ReviewsManagementWidget.filterByStatus(
-                            allReviews, 'pending');
-                    final approvedReviews =
-                        ReviewsManagementWidget.filterByStatus(
-                            allReviews, 'approved');
+          child: FutureBuilder<List<ClubReviewsRow>>(
+            future: _reviewsFuture,
+            builder: (context, snapshot) {
+              final allReviews = snapshot.data;
+              final pendingReviews = allReviews == null
+                  ? null
+                  : ReviewsManagementWidget.filterByStatus(
+                      allReviews, 'pending');
+              final approvedReviews = allReviews == null
+                  ? null
+                  : ReviewsManagementWidget.filterByStatus(
+                      allReviews, 'approved');
+              final pendingLabel = pendingReviews == null
+                  ? 'Pending Reviews'
+                  : 'Pending Reviews (${pendingReviews.length})';
+              final approvedLabel = approvedReviews == null
+                  ? 'Approved Reviews'
+                  : 'Approved Reviews (${approvedReviews.length})';
 
-                    return TabBarView(
+              Widget bodyContent;
+              if (snapshot.hasError) {
+                bodyContent = Center(
+                  child: Text(
+                    'Failed to load reviews.',
+                    style: FlutterFlowTheme.of(context).bodyMedium,
+                  ),
+                );
+              } else if (pendingReviews == null || approvedReviews == null) {
+                bodyContent = Center(
+                  child: SizedBox(
+                    width: 50.0,
+                    height: 50.0,
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        FlutterFlowTheme.of(context).primary,
+                      ),
+                    ),
+                  ),
+                );
+              } else {
+                bodyContent = TabBarView(
+                  controller: _model.tabBarController,
+                  children: [
+                    _buildReviewsList(
+                      pendingReviews,
+                      emptyMessage: 'No pending reviews',
+                    ),
+                    _buildReviewsList(
+                      approvedReviews,
+                      emptyMessage: 'No approved reviews',
+                    ),
+                  ],
+                );
+              }
+
+              return Column(
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  Container(
+                    color: FlutterFlowTheme.of(context).secondaryBackground,
+                    child: TabBar(
                       controller: _model.tabBarController,
-                      children: [
-                        _buildReviewsList(
-                          pendingReviews,
-                          emptyMessage: 'No pending reviews',
+                      labelColor: FlutterFlowTheme.of(context).primary,
+                      unselectedLabelColor:
+                          FlutterFlowTheme.of(context).secondaryText,
+                      labelPadding:
+                          const EdgeInsets.symmetric(horizontal: 8.0),
+                      labelStyle:
+                          FlutterFlowTheme.of(context).titleMedium.override(
+                                font: GoogleFonts.plusJakartaSans(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                fontSize: 14.0,
+                                letterSpacing: 0.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                      unselectedLabelStyle:
+                          FlutterFlowTheme.of(context).titleMedium.override(
+                                font: GoogleFonts.plusJakartaSans(
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                fontSize: 14.0,
+                                letterSpacing: 0.0,
+                                fontWeight: FontWeight.w500,
+                              ),
+                      indicatorColor: FlutterFlowTheme.of(context).primary,
+                      indicatorWeight: 3.0,
+                      tabs: [
+                        Tab(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              pendingLabel,
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          ),
                         ),
-                        _buildReviewsList(
-                          approvedReviews,
-                          emptyMessage: 'No approved reviews',
+                        Tab(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              approvedLabel,
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          ),
                         ),
                       ],
-                    );
-                  },
-                ),
-              ),
-              wrapWithModel(
-                model: _model.navbarModel,
-                updateCallback: () => safeSetState(() {}),
-                child: NavbarWidget(
-                  tabSelected: AdminTabs.reviews,
-                ),
-              ),
-            ],
+                    ),
+                  ),
+                  Expanded(child: bodyContent),
+                  wrapWithModel(
+                    model: _model.navbarModel,
+                    updateCallback: () => safeSetState(() {}),
+                    child: NavbarWidget(
+                      tabSelected: AdminTabs.reviews,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

@@ -18,3 +18,5 @@ export 'tables/review_sections.dart';
 export 'tables/spatial_ref_sys.dart';
 export 'tables/support_requests.dart';
 export 'tables/users.dart';
+export 'tables/user_fcm_tokens.dart';
+export 'tables/levels.dart';

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '/auth/auth_manager.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/services/push_notification_service.dart';
 import 'email_auth.dart';
 
 import 'supabase_user_provider.dart';
@@ -13,6 +14,11 @@ export '/auth/base_auth_user_provider.dart';
 class SupabaseAuthManager extends AuthManager with EmailSignInManager {
   @override
   Future signOut() async {
+    try {
+      await PushNotificationService.instance
+          .unregisterCurrentDeviceToken()
+          .timeout(const Duration(seconds: 3));
+    } catch (_) {}
     try {
       await SupaFlow.client.auth.signOut().timeout(const Duration(seconds: 5));
     } catch (_) {

@@ -1,7 +1,9 @@
 import '/backend/supabase/supabase.dart';
+import '/components/user_badge_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/services/club_brands.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -74,11 +76,22 @@ class _GolferCardWidgetState extends State<GolferCardWidget> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                       ),
-                      child: Image.asset(
-                        'assets/images/WhatsApp_Image_2026-09-12_at_1.27.44_AM.jpeg',
-                        fit: BoxFit.contain,
-                        alignment: Alignment(-1.0, 0.0),
-                      ),
+                      child: widget.golferDetails?.photoUrl != null &&
+                              widget.golferDetails!.photoUrl!.isNotEmpty
+                          ? Image.network(
+                              widget.golferDetails!.photoUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                'assets/images/WhatsApp_Image_2026-09-12_at_1.27.44_AM.jpeg',
+                                fit: BoxFit.contain,
+                                alignment: Alignment(-1.0, 0.0),
+                              ),
+                            )
+                          : Image.asset(
+                              'assets/images/WhatsApp_Image_2026-09-12_at_1.27.44_AM.jpeg',
+                              fit: BoxFit.contain,
+                              alignment: Alignment(-1.0, 0.0),
+                            ),
                     ),
                   ),
                 ),
@@ -189,7 +202,29 @@ class _GolferCardWidgetState extends State<GolferCardWidget> {
                     alignment: AlignmentDirectional(0.0, -1.0),
                     child: Builder(
                       builder: (context) {
-                        if (widget.golferDetails?.clubBrand != 'Other') {
+                        final homeClub =
+                            widget.golferDetails?.homeClub?.trim() ?? '';
+                        const fallbackClubAsset =
+                            'assets/images/WhatsApp_Image_2026-09-11_at_1.33.19_AM.jpeg';
+                        Widget fallbackBanner() => Padding(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                  0.0, 0.0, 0.0, 4.0),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(16.0),
+                                  topRight: Radius.circular(16.0),
+                                ),
+                                child: Image.asset(
+                                  fallbackClubAsset,
+                                  width: double.infinity,
+                                  height: 250.0,
+                                  fit: BoxFit.fill,
+                                ),
+                              ),
+                            );
+
+                        if (widget.golferDetails?.clubBrand != 'Other' &&
+                            homeClub.isNotEmpty) {
                           return Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 0.0, 0.0, 0.0, 4.0),
@@ -197,7 +232,7 @@ class _GolferCardWidgetState extends State<GolferCardWidget> {
                               future: GolfClubsTable().querySingleRow(
                                 queryFn: (q) => q.eqOrNull(
                                   'name',
-                                  widget.golferDetails?.homeClub,
+                                  homeClub,
                                 ),
                               ),
                               builder: (context, snapshot) {
@@ -216,13 +251,28 @@ class _GolferCardWidgetState extends State<GolferCardWidget> {
                                     ),
                                   );
                                 }
-                                List<GolfClubsRow> imageGolfClubsRowList =
-                                    snapshot.data!;
-
+                                final imageGolfClubsRowList = snapshot.data!;
                                 final imageGolfClubsRow =
                                     imageGolfClubsRowList.isNotEmpty
                                         ? imageGolfClubsRowList.first
                                         : null;
+                                final clubImageUrl =
+                                    imageGolfClubsRow?.imageUrl?.trim() ?? '';
+
+                                if (clubImageUrl.isEmpty) {
+                                  return ClipRRect(
+                                    borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(16.0),
+                                      topRight: Radius.circular(16.0),
+                                    ),
+                                    child: Image.asset(
+                                      fallbackClubAsset,
+                                      width: double.infinity,
+                                      height: 250.0,
+                                      fit: BoxFit.fill,
+                                    ),
+                                  );
+                                }
 
                                 return ClipRRect(
                                   borderRadius: BorderRadius.only(
@@ -230,32 +280,23 @@ class _GolferCardWidgetState extends State<GolferCardWidget> {
                                     topRight: Radius.circular(16.0),
                                   ),
                                   child: Image.network(
-                                    imageGolfClubsRow!.imageUrl!,
+                                    clubImageUrl,
                                     width: double.infinity,
                                     height: 250.0,
                                     fit: BoxFit.fill,
+                                    errorBuilder: (_, __, ___) => Image.asset(
+                                      fallbackClubAsset,
+                                      width: double.infinity,
+                                      height: 250.0,
+                                      fit: BoxFit.fill,
+                                    ),
                                   ),
                                 );
                               },
                             ),
                           );
                         } else {
-                          return Padding(
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 4.0),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(16.0),
-                                topRight: Radius.circular(16.0),
-                              ),
-                              child: Image.asset(
-                                'assets/images/WhatsApp_Image_2026-09-11_at_1.33.19_AM.jpeg',
-                                width: double.infinity,
-                                height: 250.0,
-                                fit: BoxFit.fill,
-                              ),
-                            ),
-                          );
+                          return fallbackBanner();
                         }
                       },
                     ),
@@ -487,310 +528,58 @@ class _GolferCardWidgetState extends State<GolferCardWidget> {
                                 ),
                                 Builder(
                                   builder: (context) {
-                                    if (widget.golferDetails?.clubBrand ==
-                                        'TAYLORMADE') {
+                                    final brand =
+                                        widget.golferDetails?.clubBrand?.trim();
+                                    final brandAsset =
+                                        ClubBrandCatalog.assetForBrand(brand);
+                                    final fallbackTextStyle =
+                                        FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .override(
+                                              font: GoogleFonts.inter(
+                                                fontWeight: FontWeight.w800,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .bodyMedium
+                                                        .fontStyle,
+                                              ),
+                                              letterSpacing: 0.0,
+                                              fontWeight: FontWeight.w800,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontStyle,
+                                            );
+
+                                    if (brandAsset != null) {
                                       return ClipRRect(
                                         borderRadius:
                                             BorderRadius.circular(0.0),
                                         child: Image.asset(
-                                          'assets/images/TAYLORMADW.jpeg',
+                                          brandAsset.assetPath,
                                           width: 150.0,
                                           height: 40.0,
-                                          fit: BoxFit.cover,
+                                          fit: brandAsset.fit,
+                                          errorBuilder: (_, __, ___) => Text(
+                                            (brand ?? '').toUpperCase(),
+                                            style: fallbackTextStyle,
+                                          ),
                                         ),
                                       );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'TITLEIST') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/TITLEIST.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'PING') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/PING.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'ODYSSEY') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/ODYSSEY.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'COBRA GOLF') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/COBRA.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'CALLAWAY GOLF') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/CALAWAY.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'WILSON') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/WILSON.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'BENROSS') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/BENROSS.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'MIZUNO GOLF') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/MIZUNO.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'BETTINARD') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/B_HEX.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'TOUR EDGE') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/TE.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'FAZER') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/FAZER.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'CLEVELAND GOLF') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/CleveLandGolf.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'RIFE') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/RIFE.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'LA GOLF') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/LAgolf.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'SRIXON') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/SRIXON.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'INDI GOLF') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/IndiGolf.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'MACGREGOR') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/MacGregor.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'SKYMAX') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/WhatsApp_Image_2026-09-12_at_1.40.35_AM.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
-                                        'LAB GOLF') {
-                                      return ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(0.0),
-                                        child: Image.asset(
-                                          'assets/images/WhatsApp_Image_2026-09-12_at_1.40.32_AM.jpeg',
-                                          width: 150.0,
-                                          height: 40.0,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      );
-                                    } else if (widget
-                                            .golferDetails?.clubBrand ==
+                                    }
+
+                                    if (brand?.toUpperCase() ==
                                         'IVAN BALLESTEROS') {
                                       return Text(
                                         'IVAN BALLESTEROS',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .override(
-                                              font: GoogleFonts.inter(
-                                                fontWeight: FontWeight.w800,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w800,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontStyle,
-                                            ),
-                                      );
-                                    } else {
-                                      return Text(
-                                        'OTHER',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .override(
-                                              font: GoogleFonts.inter(
-                                                fontWeight: FontWeight.w800,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w800,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontStyle,
-                                            ),
+                                        style: fallbackTextStyle,
                                       );
                                     }
+
+                                    return Text(
+                                      'OTHER',
+                                      style: fallbackTextStyle,
+                                    );
                                   },
                                 ),
                               ].divide(SizedBox(width: 12.0)),
@@ -801,6 +590,13 @@ class _GolferCardWidgetState extends State<GolferCardWidget> {
                     ),
                   ),
                 ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(0.0, 12.0, 0.0, 4.0),
+              child: UserBadgeWidget(
+                points: widget.golferDetails?.points ?? 0,
+                mode: BadgeDisplayMode.expanded,
               ),
             ),
           ],

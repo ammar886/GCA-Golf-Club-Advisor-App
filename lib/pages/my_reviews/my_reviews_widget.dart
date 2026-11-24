@@ -17,7 +17,12 @@ import 'my_reviews_model.dart';
 export 'my_reviews_model.dart';
 
 class MyReviewsWidget extends StatefulWidget {
-  const MyReviewsWidget({super.key});
+  const MyReviewsWidget({
+    super.key,
+    this.loadReviews,
+  });
+
+  final Future<List<ClubReviewsRow>> Function()? loadReviews;
 
   static String routeName = 'MyReviews';
   static String routePath = '/myReviews';
@@ -48,7 +53,8 @@ class _MyReviewsWidgetState extends State<MyReviewsWidget> {
   }
 
   Future<void> _loadUserReviews() async {
-    if (FFAppState().isGuest || currentUserUid.isEmpty) {
+    if (widget.loadReviews == null &&
+        (FFAppState().isGuest || currentUserUid.isEmpty)) {
       _model.userReviews = [];
       _model.clubMap = {};
       safeSetState(() => _model.isLoading = false);
@@ -58,18 +64,20 @@ class _MyReviewsWidgetState extends State<MyReviewsWidget> {
     safeSetState(() => _model.isLoading = true);
 
     try {
-      final reviews = await ClubReviewsTable().queryRows(
-        queryFn: (q) => q
-            .eqOrNull('user_id', currentUserUid)
-            .order('created_at', ascending: false),
-      );
+      final reviews = widget.loadReviews != null
+          ? await widget.loadReviews!()
+          : await ClubReviewsTable().queryRows(
+              queryFn: (q) => q
+                  .eqOrNull('user_id', currentUserUid)
+                  .order('created_at', ascending: false),
+            );
 
       _model.userReviews = reviews;
 
       // Extract unique club IDs to fetch club metadata
       final clubIds = reviews.map((r) => r.clubId).toSet().toList();
 
-      if (clubIds.isNotEmpty) {
+      if (clubIds.isNotEmpty && widget.loadReviews == null) {
         final clubs = await GolfClubsTable().queryRows(
           queryFn: (q) => q.inFilterOrNull('id', clubIds),
         );
@@ -218,43 +226,15 @@ class _MyReviewsWidgetState extends State<MyReviewsWidget> {
             width: 1.0,
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: GoogleFonts.inter(
-                fontSize: 12.0,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected
-                    ? FlutterFlowTheme.of(context).onPrimary
-                    : FlutterFlowTheme.of(context).primaryText,
-              ),
-            ),
-            const SizedBox(width: 6.0),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 6.0,
-                vertical: 2.0,
-              ),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? Colors.white.withOpacity(0.25)
-                    : FlutterFlowTheme.of(context).alternate,
-                borderRadius: BorderRadius.circular(10.0),
-              ),
-              child: Text(
-                '$count',
-                style: GoogleFonts.inter(
-                  fontSize: 10.0,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected
-                      ? FlutterFlowTheme.of(context).onPrimary
-                      : FlutterFlowTheme.of(context).secondaryText,
-                ),
-              ),
-            ),
-          ],
+        child: Text(
+          '$label ($count)',
+          style: GoogleFonts.inter(
+            fontSize: 12.0,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+            color: isSelected
+                ? FlutterFlowTheme.of(context).onPrimary
+                : FlutterFlowTheme.of(context).primaryText,
+          ),
         ),
       ),
     );
